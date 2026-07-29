@@ -1,0 +1,6 @@
+const taskManager = require('./taskManager')
+console.log(" Application Started")
+taskManager.welcome()
+taskManager.addTask()
+taskManager.listTasks()
+taskManager.deleteTask()
