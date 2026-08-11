@@ -1,15 +1,25 @@
 const fs = require("fs");
 
-function readFile(){
-    const data = fs.readFileSync("tasks.json", 'utf8')
-    const tasks = JSON.parse(data)
+function readTasks(){
+    try {
+        const data = fs.readFileSync("tasks.json", 'utf8')
+        const tasks = JSON.parse(data)
+        return tasks;
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+}
 
-    return tasks;
+function saveTasks(tasks){
+    const jsonData = JSON.stringify(tasks, null, 2);
+    
+    fs.writeFileSync("tasks.json", jsonData);
 }
 
 function addTask(title) {
 
-    const tasks = readFile();
+    const tasks = readTasks();
 
     const task = {
         id: tasks.length + 1,
@@ -18,16 +28,15 @@ function addTask(title) {
     }
 
     tasks.push(task)
-    const jsonData = JSON.stringify(tasks, null, 2);
 
-    fs.writeFileSync("tasks.json", jsonData);
+    saveTasks(tasks)
 
     console.log("✅ Task Added Successfully");
 }
 
 function listTasks() {
 
-    const tasks = readFile();
+    const tasks = readTasks();
 
     console.log("\n========== TASK LIST ==========\n");
 
@@ -43,27 +52,20 @@ function listTasks() {
         console.log("------------------------------");
 
     })
-
-    console.log("Task has been added")
 }
 
 function deleteTask(deleteID) {
-    const tasks = readFile();
-
+    const tasks = readTasks();
 
     const updatedTasks = tasks.filter(item => item.id !== deleteID);
 
-    fs.writeFileSync(
-        "tasks.json",
-        JSON.stringify(updatedTasks, null, 2),
-        "utf8"
-    );
+    saveTasks(updatedTasks)
 
     console.log("Task has been deleted");
 }
 
 function updateTask(id, title) {
-    const tasks = readFile();
+    const tasks = readTasks();
 
     const task = tasks.find(task => task.id === id);
 
@@ -78,13 +80,13 @@ function updateTask(id, title) {
 
     task.title = title;
 
-    fs.writeFileSync('tasks.json', JSON.stringify(tasks), 'utf8')
+    saveTasks(tasks)
 
     console.log("Task has been updated");
 }
 
 function completeTask(id) {
-    const tasks = readFile();
+    const tasks = readTasks();
 
     const task = tasks.find(task => task.id === id)
 
@@ -92,21 +94,23 @@ function completeTask(id) {
       return console.log('please add a valid id')
     }
     task.completed = true
-    fs.writeFileSync('tasks.json', JSON.stringify(tasks), 'utf8')
+
+    saveTasks(tasks)
 
     console.log('Task Has been completed truee')
 }
 
 function toggleTask(id){
-    const tasks = readFile();
+    const tasks = readTasks();
 
     const task = tasks.find(task => task.id === id)
     if (!task) {
         return console.log('please add a valid id')
     }
     task.completed = !task.completed;
-    fs.writeFileSync('tasks.json', JSON.stringify(tasks), 'utf8')
-    console.log(task.completed,'---nafay' )
+
+    saveTasks(tasks)
+    console.log(`Task ${id} completed status: ${task.completed}`);
 
 }
 module.exports = {
